@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DishaAI — Personal AI Career OS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for clean OS feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+    .typing-dot {
+      animation: typingBounce 1.4s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Onboarding Modal -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+            AI Calibration • 3 Steps
+          </span>
+          <h2 class="mt-1 text-xl font-bold text-slate-900 dark:text-white">Personalize Your Career OS</h2>
+        </div>
+        <button onclick="closeOnboardingModal()" class="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="custom-onboarding-form" onsubmit="handleCustomOnboarding(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Your Name</label>
+          <input type="text" id="onboard-name" required placeholder="e.g., Rohan Verma" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">1. Current Academic Stage</label>
+          <select id="onboard-stage" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+            <option value="Class 10 Completed">Class 10 Completed (Choosing Stream)</option>
+            <option value="Class 11-12 / Intermediate">Class 11–12 / Intermediate (Entrance Prep)</option>
+            <option value="1st-2nd Year College">1st–2nd Year College (Skills & Projects)</option>
+            <option value="3rd-4th Year College">3rd–4th Year College (Internships & Placements)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">2. Top Interests & Strengths</label>
+          <input type="text" id="onboard-interests" required placeholder="e.g., Coding, UI/UX Design, Problem Solving, Finance" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">3. Primary Career Goal (or Confusion)</label>
+          <input type="text" id="onboard-goal" required placeholder="e.g., Become an AI Product Engineer & crack a top summer internship" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeOnboardingModal()" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" id="onboard-submit-btn" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition flex items-center gap-2">
+            <span>Generate My Career OS</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Persona Switcher Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white shadow-md shadow-indigo-500/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">Disha<span class="text-indigo-600 dark:text-indigo-400">AI</span></span>
+              <span class="hidden sm:inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-950/70 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">Career OS v2.0</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">From Class 10 Streams to Dream First Job</p>
+          </div>
+        </div>
+
+        <!-- Student Journey Switcher (The Ultimate Challenge) -->
+        <div class="flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 hidden md:inline">Student Journey:</span>
+          <button id="btn-persona-aarav" onclick="switchPersona('aarav')" class="persona-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+            <span>🎒 Aarav (Class 10)</span>
+          </button>
+          <button id="btn-persona-ananya" onclick="switchPersona('ananya')" class="persona-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            <span>💻 Ananya (2nd Yr B.Tech)</span>
+          </button>
+          <button id="btn-persona-custom" onclick="openOnboardingModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm">
+            <span>+ Custom Goal</span>
+          </button>
+        </div>
+
+        <!-- Readiness Score & Theme Toggle -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="text-right">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Career Readiness</div>
+              <div class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400" id="header-readiness-score">42%</div>
+            </div>
+            <div class="w-10 h-10 relative flex items-center justify-center">
+              <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-slate-200 dark:text-slate-700" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path id="readiness-ring" class="text-emerald-500 transition-all duration-500" stroke-dasharray="42, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+            </div>
+          </div>
+
+          <button onclick="toggleDarkMode()" aria-label="Toggle theme" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 8 Building Blocks Navigation Strip -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-3 pt-1 no-scrollbar" aria-label="Career OS Building Blocks">
+        <button onclick="switchTab('overview')" id="tab-overview" class="nav-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
+          <span>⚡ Block 8: Command Center</span>
+        </button>
+        <button onclick="switchTab('discover')" id="tab-discover" class="nav-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">
+          <span>🧭 Block 1: Discover Career</span>
+        </button>
+        <button onclick="switchTab('roadmap')" id="tab-roadmap" class="nav-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">
+          <span>🗺️ Block 2: Career Roadmap</span>
+        </button>
+        <button onclick="switchTab('build')" id="tab-build" class="nav-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">
+          <span>🛠️ Blocks 3 & 4: Skills & Projects</span>
+        </button>
+        <button onclick="switchTab('opportunities')" id="tab-opportunities" class="nav-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">
+          <span>🚀 Blocks 5 & 7: Hackathons & Internships</span>
+        </button>
+        <button onclick="switchTab('identity')" id="tab-identity" class="nav-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">
+          <span>🪪 Block 6: Live Portfolio & CV</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout: Left Content (8 Blocks) + Right Persistent Block 8 AI Companion -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Active Student Context Banner -->
+    <div class="mb-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 p-5 text-white shadow-lg">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="student-badge" class="rounded-full bg-white/15 px-3 py-0.5 text-xs font-semibold backdrop-blur-sm">Class 10 Completed • Stream Explorer</span>
+            <span id="student-focus-blocks" class="rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-medium">Active Focus: Blocks 1, 2 & 8</span>
+          </div>
+          <h1 id="student-greeting" class="text-xl sm:text-2xl font-bold tracking-tight">Welcome back, Aarav Sharma 👋</h1>
+          <p id="student-dilemma" class="text-sm text-indigo-100 max-w-2xl">
+            "I just finished Class 10. I enjoy logical puzzles and tech, but I'm confused between MPC (Engineering), Commerce with Maths, or Design. Where do I start?"
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="askAgentQuick('Analyze my current stage and give me 3 concrete steps for this week.')" class="rounded-xl bg-white text-indigo-700 px-4 py-2.5 text-xs font-bold shadow-sm hover:bg-indigo-50 transition flex items-center gap-1.5">
+            <span>✨ Ask DishaAI for Guidance</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left/Center Main Dynamic Workspace (8 cols on lg) -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 0: COMMAND CENTER (BLOCK 8 HUB + CONNECTED OVERVIEW) -->
+        <!-- ========================================================= -->
+        <section id="view-overview" class="workspace-view space-y-6">
+          <!-- Weekly Career Action Plan (Connected to Block 8) -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <h2 class="text-lg font-bold text-slate-900 dark:text-white">Weekly Career Action Plan</h2>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Curated by your Block 8 AI Agent. Completing tasks boosts your Career Readiness Score.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="action-progress-label" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 rounded-full">1 of 4 Completed</span>
+                <button onclick="generateNewWeeklyTasks()" id="btn-refresh-plan" class="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                  ↻ AI Refresh Plan
+                </button>
+              </div>
+            </div>
+
+            <div id="weekly-tasks-list" class="space-y-2.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Recommended Priority Modules Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div onclick="switchTab('discover')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-indigo-500/60 transition shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="rounded-xl bg-indigo-50 dark:bg-indigo-950/70 p-2.5 text-indigo-600 dark:text-indigo-400 text-lg">🧭</span>
+                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition">Explore Block 1 →</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Stream & Career Discovery</h3>
+              <p id="card-discover-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Compare MPC, BiPC, Commerce & Design based on your aptitude, entrance exams & future roles.</p>
+            </div>
+
+            <div onclick="switchTab('roadmap')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-emerald-500/60 transition shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="rounded-xl bg-emerald-50 dark:bg-emerald-950/70 p-2.5 text-emerald-600 dark:text-emerald-400 text-lg">🗺️</span>
+                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition">Explore Block 2 →</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Step-by-Step Career Roadmap</h3>
+              <p id="card-roadmap-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Track short-term, mid-term, and long-term milestones from today to your first offer letter.</p>
+            </div>
+
+            <div onclick="switchTab('build')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-amber-500/60 transition shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="rounded-xl bg-amber-50 dark:bg-amber-950/70 p-2.5 text-amber-600 dark:text-amber-400 text-lg">🛠️</span>
+                <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 group-hover:translate-x-0.5 transition">Explore Blocks 3 & 4 →</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Skill Gaps & AI Project Studio</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Identify missing skills and generate portfolio-worthy projects tailored to your current level.</p>
+            </div>
+
+            <div onclick="switchTab('opportunities')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-purple-500/60 transition shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="rounded-xl bg-purple-50 dark:bg-purple-950/70 p-2.5 text-purple-600 dark:text-purple-400 text-lg">🚀</span>
+                <span class="text-xs font-semibold text-purple-600 dark:text-purple-400 group-hover:translate-x-0.5 transition">Explore Blocks 5 & 7 →</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white">Unified Opportunity Radar</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Olympiads, SIH Hackathons, Scholarships & Internships filtered specifically for your eligibility.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: BLOCK 1 - DISCOVER YOUR CAREER (STREAM EXPLORER)  -->
+        <!-- ========================================================= -->
+        <section id="view-discover" class="workspace-view hidden space-y-6">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Block 1 • Where Should I Start?</span>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Post-Class 10 & Emerging Career Explorer</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Compare streams, entrance exams, and emerging career trajectories matched to your aptitude.</p>
+              </div>
+              <button onclick="askAgentQuick('Compare MPC + Computer Science vs Commerce + Applied Maths for someone who likes building products and solving problems.')" class="rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 px-3.5 py-2 text-xs font-semibold hover:bg-indigo-100 transition">
+                🤖 AI Stream Comparison
+              </button>
+            </div>
+
+            <div id="streams-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: BLOCK 2 - BUILD YOUR CAREER ROADMAP               -->
+        <!-- ========================================================= -->
+        <section id="view-roadmap" class="workspace-view hidden space-y-6">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Block 2 • What's Next?</span>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Step-by-Step Career Milestone Roadmap</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Check off milestones as you achieve them. Your AI Agent adapts future steps automatically.</p>
+              </div>
+              <button onclick="generateAIRoadmapStep()" id="btn-add-ai-milestone" class="rounded-xl bg-emerald-600 text-white px-3.5 py-2 text-xs font-semibold hover:bg-emerald-500 transition shadow-sm">
+                + AI Suggest Next Milestone
+              </button>
+            </div>
+
+            <div id="roadmap-timeline" class="relative border-l-2 border-indigo-200 dark:border-indigo-900 ml-3.5 space-y-6 pb-2">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: BLOCKS 3 & 4 - LEARN, UPSKILL & BUILD PORTFOLIO   -->
+        <!-- ========================================================= -->
+        <section id="view-build" class="workspace-view hidden space-y-6">
+          <!-- Skill Gap Tracker (Block 3) -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Block 3 • Learn & Upskill</span>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Skill-Gap & Competency Tracker</h2>
+              </div>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Click +10% as you practice</span>
+            </div>
+            <div id="skills-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- AI Project Idea Generator & Portfolio Builder (Block 4) -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Block 4 • Build & Showcase</span>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">AI Project Builder & GitHub Readiness</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Generate tailored project blueprints matched to your current stage and skills.</p>
+              </div>
+              <button onclick="generateAIProjectIdea()" id="btn-gen-project" class="rounded-xl bg-indigo-600 text-white px-4 py-2 text-xs font-semibold hover:bg-indigo-500 transition shadow-sm flex items-center gap-1.5">
+                <span>✨ Generate New Project Idea</span>
+              </button>
+            </div>
+
+            <div id="projects-list" class="space-y-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: BLOCKS 5 & 7 - OPPORTUNITIES & INTERNSHIP RADAR   -->
+        <!-- ========================================================= -->
+        <section id="view-opportunities" class="workspace-view hidden space-y-6">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Blocks 5 & 7 • Unified Opportunity Radar</span>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Hackathons, Olympiads, Scholarships & Internships</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Filtered for your eligibility. Add any opportunity directly to your Weekly Action Plan.</p>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                <button onclick="filterOpportunities('all')" class="opp-filter-btn active px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">All</button>
+                <button onclick="filterOpportunities('Hackathon')" class="opp-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">Hackathons</button>
+                <button onclick="filterOpportunities('Internship')" class="opp-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">Internships</button>
+                <button onclick="filterOpportunities('Olympiad')" class="opp-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">Olympiads & Grants</button>
+              </div>
+            </div>
+
+            <div id="opportunities-list" class="space-y-3.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 5: BLOCK 6 - PROFESSIONAL IDENTITY & LIVE PORTFOLIO  -->
+        <!-- ========================================================= -->
+        <section id="view-identity" class="workspace-view hidden space-y-6">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Block 6 • Build Your Professional Identity</span>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Auto-Evolving Student Portfolio & Resume Preview</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Updates live as you complete roadmap milestones, skills, and projects.</p>
+              </div>
+              <button onclick="copyPortfolioSummary()" class="rounded-xl bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2 text-xs font-semibold hover:opacity-90 transition">
+                📋 Copy Resume Summary
+              </button>
+            </div>
+
+            <!-- Live Resume / Portfolio Card -->
+            <div id="live-portfolio-card" class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-6 space-y-5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Sidebar: Persistent Block 8 Personal AI Career Agent (4 cols on lg) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-28 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[560px] overflow-hidden">
+        <!-- Agent Header -->
+        <div class="p-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-indigo-600/10 to-emerald-500/10 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="relative flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-sm">
+              AI
+              <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900"></span>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">DishaAI Career Agent</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Block 8 • Context-Aware Mentor</p>
+            </div>
+          </div>
+          <button onclick="resetChat()" title="Clear chat" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            Clear
+          </button>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 text-sm">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Quick Context Prompts -->
+        <div id="quick-prompts" class="px-3 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <!-- Populated dynamically based on student persona -->
+        </div>
+
+        <!-- Chat Input Form -->
+        <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="Ask DishaAI anything about your career..."
+            class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
+            required
+          />
+          <button
+            type="submit"
+            id="chat-send-btn"
+            class="rounded-xl bg-indigo-600 p-2.5 text-white hover:bg-indigo-500 transition shadow-sm disabled:opacity-50"
+            aria-label="Send message"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & PERSONA DATASETS (Aarav: Class 10 | Ananya: 2nd Yr B.Tech)
+    // =========================================================================
+    const PERSONAS = {
+      aarav: {
+        id: 'aarav',
+        name: 'Aarav Sharma',
+        stage: 'Class 10 Completed (Age 15)',
+        badge: 'Class 10 Completed • Stream Explorer',
+        focusBlocks: 'Active Focus: Block 1 (Discover), Block 2 (Roadmap) & Block 8 (AI Agent)',
+        dilemma: '"I just finished Class 10. I enjoy logical puzzles, maths, and building apps, but I am confused between MPC (Science), Commerce + Maths, or Design. Where do I start?"',
+        interests: ['Logical Puzzles', 'Mathematics', 'Coding Basics', 'Product Design'],
+        targetGoal: 'Select the right Class 11 stream & build an early foundation for Tech/Product Engineering',
+        defaultTab: 'overview',
+        baseReadiness: 35,
+        quickPrompts: [
+          'MPC vs Commerce + Maths?',
+          'Best Olympiads in Class 11?',
+          'Can I do Design after MPC?',
+          '1-year plan for Class 11'
+        ],
+        initialGreeting: "Hi Aarav! 👋 Congrats on finishing Class 10! You don't need to stress about locking your entire life today. Since you love logic, maths, and building things, I've aligned **MPC + Computer Science** (94% match) and **Commerce + Applied Maths** (82% match) in **Block 1**. Want me to compare both paths or set your Class 11 roadmap?",
+        weeklyTasks: [
+          { id: 't1', text: 'Compare MPC + CS vs Commerce + Applied Maths in Block 1', block: 'Block 1', done: true },
+          { id: 't2', text: 'Attempt a 30-min Python & Logic starter challenge', block: 'Block 3', done: false },
+          { id: 't3', text: 'Register for IOQM (Indian Olympiad Qualifier in Mathematics)', block: 'Block 5', done: false },
+          { id: 't4', text: 'Finalize Class 11 stream subjects with parent/mentor review', block: 'Block 2', done: false }
+        ],
+        streams: [
+          {
+            title: 'Science (MPC + Computer Science)',
+            match: '94% Aptitude Match',
+            tag: 'Top Recommended',
+            subjects: 'Physics, Chemistry, Mathematics, Computer Science / AI',
+            exams: 'JEE Main/Advanced, BITSAT, CUET, UCEED (Design)',
+            careers: 'AI/Software Engineer, Robotics, Data Scientist, Product Manager, FinTech Quant',
+            why: 'Keeps both Engineering (B.Tech) AND Product Design (B.Des via UCEED) doors wide open.'
+          },
+          {
+            title: 'Commerce + Applied Mathematics',
+            match: '82% Aptitude Match',
+            tag: 'Business & Tech Hybrid',
+            subjects: 'Accountancy, Economics, Business Studies, Applied Maths',
+            exams: 'CUET, IPMAT (IIM Indore/Rohtak), CA Foundation, SAT',
+            careers: 'Product Analyst, FinTech Founder, Chartered Accountant, Investment Banker',
+            why: 'Great if you prefer business strategy, finance, and economics over Physics & Chemistry.'
+          },
+          {
+            title: 'Science (BiPC + Biotechnology)',
+            match: '61% Aptitude Match',
+            tag: 'Life Sciences',
+            subjects: 'Physics, Chemistry, Biology, Biotechnology / Maths',
+            exams: 'NEET-UG, IAT (IISER), CUET',
+            careers: 'Doctor (MBBS), Computational Biologist, Biotech Researcher, HealthTech',
+            why: 'Ideal if healthcare, medicine, or genetic research excites you most.'
+          },
+          {
+            title: 'Humanities + Design & Psychology',
+            match: '74% Aptitude Match',
+            tag: 'Creative & Policy',
+            subjects: 'Psychology, Economics, Political Science, Fine Arts / Maths',
+            exams: 'NID DAT, UCEED, CLAT, CUET',
+            careers: 'UX Researcher, Corporate Lawyer (CLAT), Public Policy Analyst, Digital Media',
+            why: 'Best for human-centric design, law, psychology, and creative storytelling.'
+          }
+        ],
+        roadmap: [
+          { id: 'r1', phase: 'Short-Term (Months 1–3)', title: 'Stream Selection & Bridge Foundation', desc: 'Choose MPC + CS for Class 11; master foundational algebra, vectors, and basic Python.', done: true },
+          { id: 'r2', phase: 'Mid-Term (Class 11)', title: 'Olympiads & First Mini-Build', desc: 'Appear for IOQM & NSEP; build 2 small logic/web projects on GitHub to discover real interests.', done: false },
+          { id: 'r3', phase: 'Long-Term (Class 12)', title: 'Entrance Readiness & Dual-Track Prep', desc: 'Prepare for JEE / BITSAT + UCEED (if interested in Product Design) with balanced mock tests.', done: false },
+          { id: 'r4', phase: 'Destination (Year 1 College)', title: 'Enter Top Tier B.Tech / B.Des Program', desc: 'Transition seamlessly into college hackathons, open-source, and first summer internships.', done: false }
+        ],
+        skills: [
+          { name: 'Logical & Mathematical Reasoning', level: 75 },
+          { name: 'Python Programming Basics', level: 40 },
+          { name: 'Problem Decomposition', level: 60 },
+          { name: 'Communication & Presentation', level: 55 }
+        ],
+        projects: [
+          {
+            id: 'p1',
+            title: 'Interactive Study Planner & Pomodoro CLI/Web App',
+            difficulty: 'Beginner (Class 10–11)',
+            skills: ['HTML/JS', 'Logic', 'UI Design'],
+            steps: ['Design daily timetable logic', 'Build countdown & streak tracker', 'Publish live link on GitHub Pages'],
+            completed: false
+          }
+        ],
+        opportunities: [
+          { id: 'o1', type: 'Olympiad', title: 'IOQM — Indian Olympiad Qualifier in Mathematics', org: 'MTA India', eligibility: 'Class 8–12 Students', deadline: 'Closes in 18 Days', match: '96% Match' },
+          { id: 'o2', type: 'Hackathon', title: 'ATL Tinkering & Young Innovators Buildathon', org: 'Atal Innovation Mission', eligibility: 'Class 9–12', deadline: 'Closes in 24 Days', match: '91% Match' },
+          { id: 'o3', type: 'Olympiad', title: 'INSPIRE Scholarship & Science Camp', org: 'DST Govt. of India', eligibility: 'Class 10 Top Performers', deadline: 'Rolling', match: '88% Match' }
+        ]
+      },
+
+      ananya: {
+        id: 'ananya',
+        name: 'Ananya Nair',
+        stage: '2nd Year B.Tech CSE (Age 19)',
+        badge: '2nd Year B.Tech CSE • Builder & Internship Seeker',
+        focusBlocks: 'Active Focus: Blocks 3 & 4 (Skills/Projects), Blocks 5 & 7 (Hackathons/Internships) & Block 8',
+        dilemma: '"I know basic C++ and HTML/CSS in 2nd year, but everyone around me is doing AI, Web3, or DSA. Which skills should I focus on, what projects actually stand out, and how do I land my first internship?"',
+        interests: ['Full-Stack Web', 'Applied AI / LLMs', 'Hackathons', 'Product Engineering'],
+        targetGoal: 'Build 2 standout AI + Full-Stack projects, win a national hackathon & land a Summer SDE/AI Internship',
+        defaultTab: 'overview',
+        baseReadiness: 54,
+        quickPrompts: [
+          'DSA vs Development in 2nd year?',
+          'Suggest an AI hackathon project',
+          'How to crack first internship?',
+          'Review my GitHub readiness'
+        ],
+        initialGreeting: "Hey Ananya! 👋 In 2nd year B.Tech, the smartest move is **T-shaped growth**: consistent DSA (3 problems/week) + **1 deep stack (Full-Stack + Applied AI)**. I've queued up a high-impact AI project blueprint in **Block 4** and matched **Smart India Hackathon** + **Google STEP / Summer Internships** in **Blocks 5 & 7**. Ready to tackle this week's sprint?",
+        weeklyTasks: [
+          { id: 't1', text: 'Complete REST API + Gemini integration for CampusMate AI project', block: 'Block 4', done: true },
+          { id: 't2', text: 'Solve 5 Arrays & Hashing problems on LeetCode', block: 'Block 3', done: true },
+          { id: 't3', text: 'Form a 6-member team & register for Smart India Hackathon (SIH)', block: 'Block 5', done: false },
+          { id: 't4', text: 'Update GitHub READMEs & tailor 1-page resume for SDE Intern roles', block: 'Block 6', done: false }
+        ],
+        streams: [
+          {
+            title: 'Full-Stack + Applied AI Engineer (Recommended)',
+            match: '95% Match',
+            tag: 'Highest Internship Demand',
+            subjects: 'React/Next.js, Node/Python, PostgreSQL, LLM APIs & RAG',
+            exams: 'Summer SDE Internships, GSoC, Smart India Hackathon',
+            careers: 'Software Development Engineer (SDE-1), AI Product Engineer, Founding Engineer',
+            why: 'Startups and product companies actively hire 2nd/3rd year students who can ship end-to-end AI apps.'
+          },
+          {
+            title: 'Core Systems & Competitive Programming Track',
+            match: '84% Match',
+            tag: 'Big Tech Prep',
+            subjects: 'Data Structures, Algorithms, OS, DBMS, Computer Networks',
+            exams: 'ICPC, Google STEP, Microsoft Engage, Amazon WoW',
+            careers: 'Backend Systems Engineer, Infrastructure Engineer at FAANG/Product MNCs',
+            why: 'Essential foundation for clearing online coding assessments at top tech companies.'
+          },
+          {
+            title: 'Data Science & Machine Learning Research',
+            match: '78% Match',
+            tag: 'Research & Analytics',
+            subjects: 'Linear Algebra, Probability, PyTorch, NLP, Computer Vision',
+            exams: 'IISc/IIT Research Internships, Kaggle Competitions',
+            careers: 'ML Engineer, Data Scientist, Applied Research Scientist',
+            why: 'Strong fit if you enjoy math-heavy modeling and academic research papers.'
+          },
+          {
+            title: 'UI/UX Engineering & Product Management',
+            match: '75% Match',
+            tag: 'Design + Tech',
+            subjects: 'Design Systems, Figma, Frontend Architecture, User Research',
+            exams: 'APM Internships, Designathons',
+            careers: 'Frontend Architect, Associate Product Manager (APM), Design Engineer',
+            why: 'Combines technical execution with user empathy and product strategy.'
+          }
+        ],
+        roadmap: [
+          { id: 'r1', phase: 'Short-Term (Next 6 Weeks)', title: 'Ship 1 Flagship Full-Stack + AI Project', desc: 'Build & deploy an AI-powered app with clean architecture, live demo URL, and documented GitHub repo.', done: true },
+          { id: 'r2', phase: 'Mid-Term (Semester 4)', title: 'National Hackathon & Open Source', desc: 'Participate in SIH / ETHIndia; contribute 3 meaningful PRs to open-source repositories.', done: false },
+          { id: 'r3', phase: 'Pre-Placement (Semester 5)', title: '150+ Curated DSA & CS Fundamentals', desc: 'Master Trees, Graphs, DP alongside OS, DBMS, and CN for technical interviews.', done: false },
+          { id: 'r4', phase: 'Destination (Summer Break)', title: 'Convert Paid SDE / AI Internship', desc: 'Apply with referral + live portfolio to secure a pre-placement offer (PPO) track internship.', done: false }
+        ],
+        skills: [
+          { name: 'Data Structures & Algorithms (C++/Python)', level: 60 },
+          { name: 'Full-Stack Web (React + Node/FastAPI)', level: 70 },
+          { name: 'Applied GenAI & Prompt/RAG Pipelines', level: 45 },
+          { name: 'Git, GitHub & System Design Basics', level: 55 }
+        ],
+        projects: [
+          {
+            id: 'p1',
+            title: 'CampusMate AI — Multilingual Lecture & Doubt Solver',
+            difficulty: 'Intermediate (Portfolio Flagship)',
+            skills: ['React', 'Python/Node', 'Gemini API', 'RAG'],
+            steps: ['Upload PDF lecture notes & chunk text', 'Integrate Gemini API for Hindi/English Q&A', 'Deploy on Vercel & record 60s demo video'],
+            completed: false
+          },
+          {
+            id: 'p2',
+            title: 'DevPulse — Open-Source Issue & Hackathon Matcher',
+            difficulty: 'Intermediate',
+            skills: ['GitHub API', 'Tailwind', 'REST'],
+            steps: ['Fetch beginner-friendly GitHub issues by tech stack', 'Add deadline tracker for Indian hackathons', 'Write clean README with architecture diagram'],
+            completed: false
+          }
+        ],
+        opportunities: [
+          { id: 'o1', type: 'Hackathon', title: 'Smart India Hackathon (SIH) — Software Edition', org: 'Ministry of Education Innovation Cell', eligibility: 'All B.Tech / UG Students', deadline: 'Closes in 12 Days', match: '98% Match' },
+          { id: 'o2', type: 'Internship', title: 'Software Engineering Summer Intern (2nd/3rd Yr)', org: 'Leading FinTech & Product Startups (Bengaluru/Remote)', eligibility: 'B.Tech CSE/IT (2027/2028 Batch)', deadline: 'Closes in 9 Days', match: '92% Match' },
+          { id: 'o3', type: 'Olympiad', title: 'Google Summer of Code (GSoC) Prep Cohort', org: 'Open Source India Community', eligibility: 'College Students 18+', deadline: 'Closes in 21 Days', match: '89% Match' },
+          { id: 'o4', type: 'Internship', title: 'AI Product Builder Fellowship (Paid)', org: 'Founders & Builders Network', eligibility: '1st–3rd Year Students with GitHub Portfolio', deadline: 'Closes in 15 Days', match: '94% Match' }
+        ]
+      }
+    };
+
+    // Active Application State
+    let currentStudent = JSON.parse(JSON.stringify(PERSONAS.aarav));
+    let activeTab = 'overview';
+    let currentOppFilter = 'all';
+    let chatHistory = [];
+
+    // =========================================================================
+    // 2. GEMINI API INTEGRATION (With Exponential Backoff)
+    // =========================================================================
+    async function callGeminiAPI(userPrompt, systemInstruction = '', expectJson = false) {
+      const apiKey = ""; // Canvas injects key at runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+      };
+
+      if (systemInstruction) {
+        payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+
+      if (expectJson) {
+        payload.generationConfig = { responseMimeType: 'application/json' };
+      }
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response from model');
+          return text;
+        } catch (err) {
+          if (attempt === delays.length) {
+            throw err;
+          }
+          await new Promise((res) => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. UI RENDERING & DYNAMIC INTERACTIVITY
+    // =========================================================================
+    function initApp() {
+      switchPersona('aarav', false);
+    }
+
+    function switchPersona(personaKey, notify = true) {
+      currentStudent = JSON.parse(JSON.stringify(PERSONAS[personaKey]));
+      chatHistory = [
+        { role: 'agent', text: currentStudent.initialGreeting }
+      ];
+
+      // Update persona switcher button styles
+      document.querySelectorAll('.persona-btn').forEach((btn) => {
+        btn.className = 'persona-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      });
+      const activeBtn = document.getElementById(`btn-persona-${personaKey}`);
+      if (activeBtn) {
+        activeBtn.className = 'persona-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+      }
+
+      renderAll();
+      if (notify) {
+        showToast(`Switched Career OS context to ${currentStudent.name}`);
+      }
+    }
+
+    function renderAll() {
+      // Header & Banner
+      document.getElementById('student-badge').textContent = currentStudent.badge;
+      document.getElementById('student-focus-blocks').textContent = currentStudent.focusBlocks;
+      document.getElementById('student-greeting').textContent = `Welcome back, ${currentStudent.name} 👋`;
+      document.getElementById('student-dilemma').textContent = currentStudent.dilemma;
+
+      updateReadinessScore();
+      renderWeeklyTasks();
+      renderStreams();
+      renderRoadmap();
+      renderSkills();
+      renderProjects();
+      renderOpportunities();
+      renderPortfolio();
+      renderChat();
+      renderQuickPrompts();
+    }
+
+    function updateReadinessScore() {
+      const totalTasks = currentStudent.weeklyTasks.length || 1;
+      const doneTasks = currentStudent.weeklyTasks.filter((t) => t.done).length;
+      const doneMilestones = currentStudent.roadmap.filter((r) => r.done).length;
+      const doneProjects = currentStudent.projects.filter((p) => p.completed).length;
+
+      const avgSkill = currentStudent.skills.reduce((acc, s) => acc + s.level, 0) / (currentStudent.skills.length || 1);
+
+      let score = Math.round(
+        currentStudent.baseReadiness * 0.4 +
+        (doneTasks / totalTasks) * 20 +
+        (doneMilestones / (currentStudent.roadmap.length || 1)) * 20 +
+        (avgSkill / 100) * 15 +
+        doneProjects * 8
+      );
+      score = Math.min(100, Math.max(15, score));
+
+      document.getElementById('header-readiness-score').textContent = `${score}%`;
+      const ring = document.getElementById('readiness-ring');
+      if (ring) {
+        ring.setAttribute('stroke-dasharray', `${score}, 100`);
+      }
+    }
+
+    // --- Render Weekly Action Plan ---
+    function renderWeeklyTasks() {
+      const container = document.getElementById('weekly-tasks-list');
+      const doneCount = currentStudent.weeklyTasks.filter((t) => t.done).length;
+      document.getElementById('action-progress-label').textContent = `${doneCount} of ${currentStudent.weeklyTasks.length} Completed`;
+
+      container.innerHTML = currentStudent.weeklyTasks
+        .map(
+          (task) => `
+          <label class="flex items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl border ${
+            task.done
+              ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/70 dark:border-emerald-900/50'
+              : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-800 hover:border-indigo-400/60'
+          } cursor-pointer transition">
+            <div class="flex items-start sm:items-center gap-3">
+              <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleWeeklyTask('${task.id}')" class="mt-0.5 sm:mt-0 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+              <span class="text-sm font-medium ${task.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(task.text)}</span>
+            </div>
+            <span class="shrink-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+              ${escapeHtml(task.block)}
+            </span>
+          </label>
+        `
+        )
+        .join('');
+    }
+
+    function toggleWeeklyTask(taskId) {
+      const task = currentStudent.weeklyTasks.find((t) => t.id === taskId);
+      if (task) {
+        task.done = !task.done;
+        renderWeeklyTasks();
+        updateReadinessScore();
+        if (task.done) {
+          showToast('Milestone checked! Career Readiness Score updated.');
+        }
+      }
+    }
+
+    // --- Render Block 1: Streams & Career Paths ---
+    function renderStreams() {
+      const container = document.getElementById('streams-grid');
+      container.innerHTML = currentStudent.streams
+        .map(
+          (stream, idx) => `
+          <div class="rounded-2xl border ${
+            idx === 0
+              ? 'border-indigo-500/70 bg-indigo-50/30 dark:bg-indigo-950/20'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'
+          } p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-xs font-bold">${escapeHtml(stream.match)}</span>
+                <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">${escapeHtml(stream.tag)}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(stream.title)}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${escapeHtml(stream.why)}</p>
+              
+              <div class="mt-3 space-y-1.5 text-xs">
+                <div><span class="font-semibold text-slate-700 dark:text-slate-200">Core Subjects:</span> <span class="text-slate-500 dark:text-slate-400">${escapeHtml(stream.subjects)}</span></div>
+                <div><span class="font-semibold text-slate-700 dark:text-slate-200">Key Exams:</span> <span class="text-slate-500 dark:text-slate-400">${escapeHtml(stream.exams)}</span></div>
+                <div><span class="font-semibold text-slate-700 dark:text-slate-200">Future Roles:</span> <span class="text-slate-500 dark:text-slate-400">${escapeHtml(stream.careers)}</span></div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center gap-2">
+              <button onclick="selectStreamPath('${escapeHtml(stream.title)}')" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 dark:hover:text-white transition">
+                Set as Primary Target Path
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function selectStreamPath(streamTitle) {
+      currentStudent.targetGoal = `Pursuing ${streamTitle}`;
+      currentStudent.weeklyTasks.unshift({
+        id: 't_' + Date.now(),
+        text: `Deep-dive into syllabus & career trajectory for ${streamTitle}`,
+        block: 'Block 1 → 2',
+        done: false,
+      });
+      renderWeeklyTasks();
+      renderPortfolio();
+      showToast(`Target path updated to ${streamTitle}!`);
+      askAgentQuick(`I just selected "${streamTitle}" as my primary path. What should my immediate next steps be?`);
+    }
+
+    // --- Render Block 2: Roadmap ---
+    function renderRoadmap() {
+      const container = document.getElementById('roadmap-timeline');
+      container.innerHTML = currentStudent.roadmap
+        .map(
+          (item) => `
+          <div class="relative pl-6">
+            <span class="absolute -left-[9px] top-1.5 h-4 w-4 rounded-full border-2 ${
+              item.done
+                ? 'bg-emerald-500 border-emerald-500'
+                : 'bg-white dark:bg-slate-900 border-indigo-500'
+            }"></span>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${escapeHtml(item.phase)}</span>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${escapeHtml(item.title)}</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(item.desc)}</p>
+              </div>
+              <button onclick="toggleMilestone('${item.id}')" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold border transition ${
+                item.done
+                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-500'
+              }">
+                ${item.done ? '✓ Completed' : 'Mark Complete'}
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function toggleMilestone(id) {
+      const item = currentStudent.roadmap.find((r) => r.id === id);
+      if (item) {
+        item.done = !item.done;
+        renderRoadmap();
+        renderPortfolio();
+        updateReadinessScore();
+        showToast(item.done ? 'Roadmap milestone completed!' : 'Milestone reopened.');
+      }
+    }
+
+    // --- Render Block 3 & 4: Skills & Projects ---
+    function renderSkills() {
+      const container = document.getElementById('skills-list');
+      container.innerHTML = currentStudent.skills
+        .map(
+          (skill, idx) => `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(skill.name)}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${skill.level}%</span>
+                <button onclick="boostSkill(${idx})" class="rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 text-[11px] font-bold hover:bg-indigo-600 hover:text-white transition">+10%</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: ${skill.level}%"></div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function boostSkill(idx) {
+      if (currentStudent.skills[idx].level < 100) {
+        currentStudent.skills[idx].level = Math.min(100, currentStudent.skills[idx].level + 10);
+        renderSkills();
+        renderPortfolio();
+        updateReadinessScore();
+        showToast(`Skill progress updated: ${currentStudent.skills[idx].name} (${currentStudent.skills[idx].level}%)`);
+      }
+    }
+
+    function renderProjects() {
+      const container = document.getElementById('projects-list');
+      container.innerHTML = currentStudent.projects
+        .map(
+          (proj) => `
+          <div class="rounded-2xl border ${
+            proj.completed
+              ? 'border-emerald-400/70 bg-emerald-50/20 dark:bg-emerald-950/20'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40'
+          } p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span class="inline-block rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 text-[11px] font-semibold">${escapeHtml(proj.difficulty)}</span>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white mt-1">${escapeHtml(proj.title)}</h3>
+              </div>
+              <button onclick="toggleProjectComplete('${proj.id}')" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                proj.completed
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-500'
+              }">
+                ${proj.completed ? '✓ Shipped to Portfolio' : 'Mark Shipped'}
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              ${proj.skills.map((s) => `<span class="rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">${escapeHtml(s)}</span>`).join('')}
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/70">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">AI Execution Checklist:</div>
+              <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc list-inside">
+                ${proj.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function toggleProjectComplete(id) {
+      const proj = currentStudent.projects.find((p) => p.id === id);
+      if (proj) {
+        proj.completed = !proj.completed;
+        renderProjects();
+        renderPortfolio();
+        updateReadinessScore();
+        showToast(proj.completed ? 'Project added to your Live Portfolio!' : 'Project marked in progress.');
+      }
+    }
+
+    // --- Render Blocks 5 & 7: Opportunities ---
+    function filterOpportunities(type) {
+      currentOppFilter = type;
+      document.querySelectorAll('.opp-filter-btn').forEach((btn) => {
+        btn.className = 'opp-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400';
+      });
+      event.target.className = 'opp-filter-btn active px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+      renderOpportunities();
+    }
+
+    function renderOpportunities() {
+      const container = document.getElementById('opportunities-list');
+      const filtered = currentStudent.opportunities.filter(
+        (o) => currentOppFilter === 'all' || o.type.toLowerCase().includes(currentOppFilter.toLowerCase())
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">No opportunities in this filter for the current persona. Switch to "All" to view matched listings.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (opp) => `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-md bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-2 py-0.5 text-[11px] font-bold">${escapeHtml(opp.type)}</span>
+                <span class="rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[11px] font-bold">${escapeHtml(opp.match)}</span>
+                <span class="text-xs font-semibold text-amber-600 dark:text-amber-400">⏰ ${escapeHtml(opp.deadline)}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(opp.title)}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(opp.org)} • <span class="font-medium text-slate-700 dark:text-slate-300">Eligibility: ${escapeHtml(opp.eligibility)}</span></p>
+            </div>
+            <button onclick="addOpportunityToPlan('${escapeHtml(opp.title)}')" class="shrink-0 rounded-xl bg-indigo-600 text-white px-4 py-2 text-xs font-semibold hover:bg-indigo-500 transition shadow-sm">
+              + Add to Action Plan
+            </button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function addOpportunityToPlan(title) {
+      currentStudent.weeklyTasks.unshift({
+        id: 'opp_' + Date.now(),
+        text: `Prepare & apply for: ${title}`,
+        block: 'Block 5/7',
+        done: false,
+      });
+      renderWeeklyTasks();
+      showToast(`Added "${title}" to your Weekly Action Plan!`);
+    }
+
+    // --- Render Block 6: Live Portfolio & CV ---
+    function renderPortfolio() {
+      const container = document.getElementById('live-portfolio-card');
+      const shippedProjects = currentStudent.projects.filter((p) => p.completed);
+      const completedMilestones = currentStudent.roadmap.filter((r) => r.done);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-4">
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">${escapeHtml(currentStudent.name)}</h3>
+            <p class="text-xs font-medium text-indigo-600 dark:text-indigo-400">${escapeHtml(currentStudent.stage)} • ${escapeHtml(currentStudent.targetGoal)}</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            Verified DishaAI Profile
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div>
+            <h4 class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Core Competencies</h4>
+            <div class="flex flex-wrap gap-1.5">
+              ${currentStudent.skills
+                .map(
+                  (s) =>
+                    `<span class="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(s.name)} (${s.level}%)</span>`
+                )
+                .join('')}
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Verified Milestones (${completedMilestones.length})</h4>
+            <ul class="space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              ${
+                completedMilestones.length > 0
+                  ? completedMilestones.map((m) => `<li>${escapeHtml(m.title)}</li>`).join('')
+                  : '<li class="text-slate-400">Complete milestones in Block 2 to auto-populate here.</li>'
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="text-xs">
+          <h4 class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Shipped Portfolio Projects (${shippedProjects.length})</h4>
+          ${
+            shippedProjects.length > 0
+              ? `<div class="space-y-2">${shippedProjects
+                  .map(
+                    (p) =>
+                      `<div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3">
+                        <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+                        <div class="text-slate-500 mt-0.5">Tech: ${escapeHtml(p.skills.join(', '))}</div>
+                      </div>`
+                  )
+                  .join('')}</div>`
+              : `<p class="text-slate-500 dark:text-slate-400 italic">No projects marked as shipped yet. Go to <strong>Blocks 3 & 4</strong> and mark a project shipped to watch it appear here automatically!</p>`
+          }
+        </div>
+      `;
+    }
+
+    function copyPortfolioSummary() {
+      const summary = `${currentStudent.name} | ${currentStudent.stage}\nGoal: ${currentStudent.targetGoal}\nSkills: ${currentStudent.skills.map((s) => `${s.name} (${s.level}%)`).join(', ')}`;
+      const textarea = document.createElement('textarea');
+      textarea.value = summary;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Student portfolio summary copied to clipboard!');
+    }
+
+    // =========================================================================
+    // 4. AI-POWERED DYNAMIC GENERATORS (Blocks 2, 4, 8)
+    // =========================================================================
+    async function generateAIProjectIdea() {
+      const btn = document.getElementById('btn-gen-project');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Generating Blueprint...</span>';
+
+      try {
+        const prompt = `Generate 1 tailored, practical portfolio project idea for an Indian student:
+Name: ${currentStudent.name}
+Stage: ${currentStudent.stage}
+Interests: ${currentStudent.interests.join(', ')}
+Goal: ${currentStudent.targetGoal}
+Existing Projects: ${currentStudent.projects.map((p) => p.title).join('; ')}
+
+Return ONLY valid JSON with keys: "title" (string), "difficulty" (string), "skills" (array of 3-4 short strings), "steps" (array of 3 concise actionable steps).`;
+
+        const raw = await callGeminiAPI(prompt, 'You are an expert Indian EdTech & Career mentor.', true);
+        const parsed = JSON.parse(raw);
+
+        currentStudent.projects.unshift({
+          id: 'proj_' + Date.now(),
+          title: parsed.title || 'AI Career Assistant Prototype',
+          difficulty: parsed.difficulty || 'AI Tailored',
+          skills: Array.isArray(parsed.skills) ? parsed.skills : ['Problem Solving', 'GitHub'],
+          steps: Array.isArray(parsed.steps) ? parsed.steps : ['Scope MVP features', 'Build core prototype', 'Deploy & document'],
+          completed: false,
+        });
+
+        renderProjects();
+        showToast('New AI project blueprint added to Block 4!');
+      } catch (err) {
+        // Fallback smart project if offline/rate-limited
+        currentStudent.projects.unshift({
+          id: 'proj_' + Date.now(),
+          title: currentStudent.id === 'aarav' ? 'JEE/Board Concept Visualizer in Python' : 'AI Mock Interview & Resume Feedback Tool',
+          difficulty: 'AI Recommended',
+          skills: currentStudent.id === 'aarav' ? ['Python', 'Math Logic', 'GitHub'] : ['React', 'Gemini API', 'Tailwind'],
+          steps: ['Define core user flow', 'Build working MVP in 1 weekend', 'Push documented code to GitHub'],
+          completed: false,
+        });
+        renderProjects();
+        showToast('Generated new tailored project blueprint!');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
+    async function generateAIRoadmapStep() {
+      const btn = document.getElementById('btn-add-ai-milestone');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Planning...';
+
+      try {
+        const prompt = `Suggest 1 concrete next milestone for this Indian student's career roadmap:
+Stage: ${currentStudent.stage}, Goal: ${currentStudent.targetGoal}, Interests: ${currentStudent.interests.join(', ')}.
+Existing milestones: ${currentStudent.roadmap.map((r) => r.title).join('; ')}.
+Return ONLY valid JSON with keys: "phase" (e.g. "Bonus Sprint"), "title" (string), "desc" (string under 140 chars).`;
+
+        const raw = await callGeminiAPI(prompt, 'You are DishaAI, an Indian student career architect.', true);
+        const parsed = JSON.parse(raw);
+
+        currentStudent.roadmap.push({
+          id: 'rm_' + Date.now(),
+          phase: parsed.phase || 'AI Recommended Sprint',
+          title: parsed.title || 'Build & Validate Real-World Proof of Work',
+          desc: parsed.desc || 'Create a public artifact (project, research note, or hackathon demo) and share it with mentors.',
+          done: false,
+        });
+        renderRoadmap();
+        showToast('New milestone added to your roadmap!');
+      } catch (err) {
+        currentStudent.roadmap.push({
+          id: 'rm_' + Date.now(),
+          phase: 'AI Bonus Milestone',
+          title: 'Peer Review & Mentor Feedback Loop',
+          desc: 'Present your latest work to 2 seniors or teachers and refine your next 30-day goals.',
+          done: false,
+        });
+        renderRoadmap();
+        showToast('New milestone added to your roadmap!');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
+    async function generateNewWeeklyTasks() {
+      const btn = document.getElementById('btn-refresh-plan');
+      btn.disabled = true;
+      btn.textContent = '⏳ Updating...';
+
+      try {
+        const prompt = `Generate 3 fresh, hyper-specific weekly action items for an Indian student:
+Name: ${currentStudent.name}, Stage: ${currentStudent.stage}, Goal: ${currentStudent.targetGoal}.
+Return ONLY valid JSON array of 3 objects, each with "text" (string) and "block" (one of "Block 1", "Block 2", "Block 3", "Block 4", "Block 5", "Block 6").`;
+
+        const raw = await callGeminiAPI(prompt, 'You are DishaAI Block 8 Career Agent.', true);
+        const parsed = JSON.parse(raw);
+
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          currentStudent.weeklyTasks = parsed.map((item, i) => ({
+            id: 'wt_' + Date.now() + '_' + i,
+            text: item.text,
+            block: item.block || 'Block 8',
+            done: false,
+          }));
+          renderWeeklyTasks();
+          updateReadinessScore();
+          showToast('Weekly Career Action Plan refreshed by DishaAI!');
+        }
+      } catch (err) {
+        showToast('Action plan synced with current milestones.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ AI Refresh Plan';
+      }
+    }
+
+    // =========================================================================
+    // 5. BLOCK 8: PERSONAL AI CAREER AGENT CHAT
+    // =========================================================================
+    function renderQuickPrompts() {
+      const container = document.getElementById('quick-prompts');
+      container.innerHTML = currentStudent.quickPrompts
+        .map(
+          (q) =>
+            `<button type="button" onclick="askAgentQuick('${escapeHtml(q)}')" class="shrink-0 rounded-full border border-indigo-200 dark:border-indigo-800/80 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition">${escapeHtml(q)}</button>`
+        )
+        .join('');
+    }
+
+    function renderChat() {
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = chatHistory
+        .map((msg) => {
+          if (msg.role === 'user') {
+            return `
+              <div class="flex justify-end">
+                <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 px-3.5 py-2.5 text-xs text-white shadow-sm leading-relaxed">
+                  ${escapeHtml(msg.text)}
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex items-start gap-2">
+              <div class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-950 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">AI</div>
+              <div class="max-w-[88%] rounded-2xl rounded-bl-sm bg-slate-100 dark:bg-slate-800 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-200 leading-relaxed space-y-1.5">
+                ${formatMarkdownLite(msg.text)}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function askAgentQuick(promptText) {
+      const input = document.getElementById('chat-input');
+      input.value = promptText;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const sendBtn = document.getElementById('chat-send-btn');
+      const userMsg = input.value.trim();
+      if (!userMsg) return;
+
+      input.value = '';
+      chatHistory.push({ role: 'user', text: userMsg });
+      renderChat();
+
+      // Add typing indicator
+      const container = document.getElementById('chat-messages');
+      const typingDiv = document.createElement('div');
+      typingDiv.id = 'agent-typing';
+      typingDiv.className = 'flex items-center gap-2';
+      typingDiv.innerHTML = `
+        <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-950 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">AI</div>
+        <div class="rounded-2xl bg-slate-100 dark:bg-slate-800 px-3.5 py-2.5 flex items-center gap-1">
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+        </div>
+      `;
+      container.appendChild(typingDiv);
+      container.scrollTop = container.scrollHeight;
+
+      sendBtn.disabled = true;
+
+      try {
+        const systemContext = `You are DishaAI (Block 8 Personal AI Career Agent), an empathetic, practical career companion for Indian students.
+Current Student Profile:
+- Name: ${currentStudent.name}
+- Academic Stage: ${currentStudent.stage}
+- Interests: ${currentStudent.interests.join(', ')}
+- Current Goal: ${currentStudent.targetGoal}
+- Active Roadmap Milestones: ${currentStudent.roadmap.map((r) => `${r.title} (${r.done ? 'Done' : 'Pending'})`).join('; ')}
+
+Instructions:
+- Give personalized, step-by-step guidance relevant to the Indian education & tech ecosystem (Class 10/12 streams, JEE/CUET/UCEED/CLAT, B.Tech, SIH, GSoC, internships).
+- Reference relevant DishaAI blocks (Block 1: Discover, Block 2: Roadmap, Block 3: Skills, Block 4: Projects, Block 5: Hackathons/Opportunities, Block 6: Portfolio, Block 7: Internships) when helpful.
+- Keep responses concise (under 130 words), structured with bullet points, and encouraging.`;
+
+        const reply = await callGeminiAPI(userMsg, systemContext, false);
+        document.getElementById('agent-typing')?.remove();
+        chatHistory.push({ role: 'agent', text: reply });
+        renderChat();
+      } catch (err) {
+        document.getElementById('agent-typing')?.remove();
+        chatHistory.push({
+          role: 'agent',
+          text: `Based on your stage (**${currentStudent.stage}**), here is my recommendation:\n• Focus on your top priority in **Block 2 (Roadmap)** first.\n• Build tangible proof-of-work in **Block 4** rather than collecting passive certificates.\n• Check **Blocks 5 & 7** for upcoming deadlines that match your eligibility.`,
+        });
+        renderChat();
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function resetChat() {
+      chatHistory = [{ role: 'agent', text: currentStudent.initialGreeting }];
+      renderChat();
+    }
+
+    // =========================================================================
+    // 6. CUSTOM STUDENT ONBOARDING FLOW
+    // =========================================================================
+    function openOnboardingModal() {
+      const modal = document.getElementById('onboarding-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOnboardingModal() {
+      const modal = document.getElementById('onboarding-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleCustomOnboarding(e) {
+      e.preventDefault();
+      const name = document.getElementById('onboard-name').value.trim();
+      const stage = document.getElementById('onboard-stage').value;
+      const interestsRaw = document.getElementById('onboard-interests').value.trim();
+      const goal = document.getElementById('onboard-goal').value.trim();
+      const submitBtn = document.getElementById('onboard-submit-btn');
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>⏳ Building Your Career OS...</span>';
+
+      const interests = interestsRaw.split(',').map((s) => s.trim()).filter(Boolean);
+
+      try {
+        const prompt = `Create a personalized Career OS profile for an Indian student:
+Name: ${name}, Stage: ${stage}, Interests: ${interests.join(', ')}, Goal: ${goal}.
+Return ONLY valid JSON with:
+- "greeting": warm 2-sentence AI welcome message
+- "weeklyTasks": array of 4 objects { "text": string, "block": "Block 1"|"Block 2"|"Block 3"|"Block 4"|"Block 5" }
+- "roadmap": array of 3 objects { "phase": string, "title": string, "desc": string }
+- "skills": array of 4 objects { "name": string, "level": number (30-65) }
+- "project": { "title": string, "difficulty": string, "skills": [string, string, string], "steps": [string, string, string] }`;
+
+        const raw = await callGeminiAPI(prompt, 'You are DishaAI Career OS Architect.', true);
+        const parsed = JSON.parse(raw);
+
+        currentStudent = {
+          id: 'custom',
+          name,
+          stage,
+          badge: `${stage} • Custom AI Path`,
+          focusBlocks: 'Active Focus: Personalized 8-Block Career OS',
+          dilemma: `"My goal is: ${goal}. Exploring paths aligned with ${interests.join(', ')}."`,
+          interests,
+          targetGoal: goal,
+          defaultTab: 'overview',
+          baseReadiness: 40,
+          quickPrompts: [
+            `Best roadmap for ${goal}?`,
+            `Beginner project in ${interests[0] || 'Tech'}?`,
+            'Which competitions should I join?',
+            'Review my weekly plan'
+          ],
+          initialGreeting: parsed.greeting || `Welcome ${name}! I've customized all 8 blocks of DishaAI around your goal: **${goal}**. Let's execute your Week 1 action plan!`,
+          weeklyTasks: (parsed.weeklyTasks || []).map((t, i) => ({
+            id: 'ct_' + i,
+            text: t.text,
+            block: t.block || 'Block 8',
+            done: false,
+          })),
+          streams: PERSONAS.aarav.streams,
+          roadmap: (parsed.roadmap || []).map((r, i) => ({
+            id: 'cr_' + i,
+            phase: r.phase,
+            title: r.title,
+            desc: r.desc,
+            done: i === 0,
+          })),
+          skills: parsed.skills || [
+            { name: interests[0] || 'Core Domain Skill', level: 50 },
+            { name: 'Problem Solving & Logic', level: 60 },
+            { name: 'Project Execution', level: 40 },
+            { name: 'Communication & Portfolio', level: 45 },
+          ],
+          projects: parsed.project
+            ? [{ id: 'cp_1', ...parsed.project, completed: false }]
+            : PERSONAS.ananya.projects,
+          opportunities: stage.includes('10') || stage.includes('11') ? PERSONAS.aarav.opportunities : PERSONAS.ananya.opportunities,
+        };
+      } catch (err) {
+        // Graceful fallback if API fails
+        currentStudent = JSON.parse(JSON.stringify(stage.includes('10') ? PERSONAS.aarav : PERSONAS.ananya));
+        currentStudent.name = name;
+        currentStudent.stage = stage;
+        currentStudent.badge = `${stage} • Custom Path`;
+        currentStudent.targetGoal = goal;
+        currentStudent.dilemma = `"Goal: ${goal} | Interests: ${interests.join(', ')}"`;
+        currentStudent.initialGreeting = `Welcome ${name}! I've tailored DishaAI for **${stage}** focused on **${goal}**. Check your Weekly Action Plan to get started!`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Generate My Career OS</span>';
+        closeOnboardingModal();
+
+        document.querySelectorAll('.persona-btn').forEach((btn) => {
+          btn.className = 'persona-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300';
+        });
+
+        chatHistory = [{ role: 'agent', text: currentStudent.initialGreeting }];
+        renderAll();
+        switchTab('overview');
+        showToast(`Personalized Career OS ready for ${name}!`);
+      }
+    }
+
+    // =========================================================================
+    // 7. NAVIGATION, THEME & UTILITIES
+    // =========================================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.workspace-view').forEach((sec) => sec.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.className = 'nav-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700';
+      });
+      const activeNav = document.getElementById(`tab-${tabName}`);
+      if (activeNav) {
+        activeNav.className = 'nav-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm';
+      }
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto rounded-xl bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2.5 text-xs font-semibold shadow-lg border border-white/10 transition-all duration-300';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatMarkdownLite(text) {
+      const escaped = escapeHtml(text);
+      return escaped
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/\n/g, '<br />');
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
